@@ -43,7 +43,8 @@ main{flex:1;min-height:0;overflow-x:clip;position:relative;z-index:2}
 .tile{position:absolute;display:block;left:calc(var(--c)*var(--w));top:calc((var(--r)*1.18 - var(--z)*.16)*var(--w));width:var(--w);height:calc(1.32*var(--w));min-width:0;padding:0;background:none;border:0;border-image:none;border-radius:calc(.13*var(--w));box-shadow:none;transition:transform .26s cubic-bezier(.3,2,.45,1);-webkit-tap-highlight-color:transparent}
 .tile:before,.tile:after{content:"";position:absolute;inset:auto;left:-20%;top:calc(-.12*var(--w));width:140%;height:calc(1.8*var(--w));border:0;border-radius:0;pointer-events:none;background:url(../pawkit/tiles/tile.webp) 0 0/100% 100%}
 .tile:after{background-image:url(../pawkit/tiles/shade.webp);opacity:0;transition:opacity .35s}
-.tile i{position:absolute;left:12%;top:calc(.2*var(--w));width:76%;aspect-ratio:1;background:url(../pawkit/tiles/faces.webp) calc(var(--k)*100%/21) 0/2200% 100%;pointer-events:none}
+.tile i{position:absolute;left:12%;top:calc(.2*var(--w));width:76%;aspect-ratio:1;pointer-events:none}
+.tile i,.spots i{background:url(../pawkit/tiles/gallery.webp) calc(var(--kx)*10%) calc(var(--ky)*25%)/1100% 500%}
 .tile:hover,.tile:active{transform:none;box-shadow:none}
 /* Only with the assist from the settings, else a look would give it all away. */
 .assist .tile.shut{cursor:default}
@@ -75,6 +76,11 @@ nav button{flex:1;padding:12px 4px;font-size:clamp(14px,3.8vw,17px);white-space:
 article{line-height:1.6;font-weight:500}
 article button{font-weight:700}
 article p{margin:0 0 12px}
+.spots{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(3px,1.4vw,9px);margin:2px 0 16px}
+.spots button{--k:.7;padding:4px;min-width:0;justify-content:center;opacity:.72}
+.spots button[aria-pressed=true]{--tone:var(--accent);--seam:#fffdf4d9;opacity:1}
+.spots .done{--tone:#c9e3ab}
+.spots i{width:min(100%,38px);aspect-ratio:1}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:13px 11px}
 .list button{--k:.8;--tone:#a9d186;--seam:#fffdf4d9;flex-direction:column;gap:3px;padding:11px 4px 9px;font-size:13px;min-width:0}
 .list canvas{width:66px;height:70px}

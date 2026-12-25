@@ -36,27 +36,55 @@ export function pairs(tiles,links=link(tiles),here=present(tiles)){
 
 // Faces are dealt by taking the pile apart, so there is always a way through.
 // `faces` holds one entry per pair. Returns false when the pile cannot be
-// taken apart at all, as when the last two tiles lie on each other. The tiles
-// over `first`, the place of a cat, are taken as early as possible, so their
-// partners lie open from the start.
-export function deal(tiles,faces,rng=Math.random,first){
-  const links=link(tiles),soon=first?tiles.map(t=>covers(t,first)):[]
+// taken apart at all, as when the last two tiles lie on each other.
+//
+// `tight` from 0 to 1 is how hard it gets. A tight deal is a chain: every pair
+// needs a tile that only the pair before sets free, so there are few to choose
+// from at any time. The way through visits the `cats` one after the other, evenly
+// spread over the game, so that there is always one to look forward to.
+export function deal(tiles,faces,rng=Math.random,cats=[],tight=0){
+  const links=link(tiles),under=tiles.map(()=>[])
+  links.forEach(({up,left,right},i)=>{for(const j of [...up,...left,...right])under[j].push(i)})
+  // What has to go before a cat wakes up, with all that lies on top.
+  const beds=cats.map(cat=>{
+    const all=new Set(tiles.flatMap((t,i)=>covers(t,cat)?[i]:[]))
+    for(const i of all)for(const j of links[i].up)all.add(j)
+    return all
+  })
   for(let n=0;n<200;n++){
-    const here=present(tiles),stock=shuffled(faces,rng),got=[]
-    let left=here.filter(Boolean).length
+    const here=present(tiles),stock=shuffled(faces,rng),got=[],since=tiles.map(()=>-1)
+    let left=here.filter(Boolean).length,step=0
+    const total=left/2
+    tiles.forEach((_,i)=>{if(here[i]&&free(links,here,i))since[i]=0})
+    // How many tiles come free when these two go.
+    const frees=(a,b)=>{
+      here[a]=here[b]=false
+      const count=new Set([...under[a],...under[b]].filter(i=>here[i]&&since[i]<0&&free(links,here,i))).size
+      here[a]=here[b]=true
+      return count
+    }
     while(left){
-      const open=shuffled(tiles.flatMap((t,i)=>here[i]&&free(links,here,i)?[i]:[]),rng)
+      const open=shuffled(tiles.flatMap((t,i)=>here[i]&&since[i]>=0?[i]:[]),rng)
       if(open.length<2)break
-      const a=open.find(i=>soon[i])??open[0],b=open.find(i=>i!==a&&!soon[i])??open.find(i=>i!==a)
-      here[a]=here[b]=false;left-=2
+      const next=beds.findIndex(all=>[...all].some(i=>here[i])),due=next>=0&&step>=total*next/cats.length*.92,soon=i=>due&&beds[next].has(i)
+      const strict=rng()<tight,latest=Math.max(...open.map(i=>since[i]))
+      const a=open.find(soon)??(strict?open.find(i=>since[i]===latest):open[0])
+      const rest=open.filter(i=>i!==a),calm=rest.filter(i=>!soon(i)),some=calm.length?calm:rest
+      // It has to go on: prefer a partner that sets something free.
+      const b=strict?some.reduce((best,i)=>{const f=Math.min(2,frees(a,i));return f>best[1]?[i,f]:best},[some[0],-1])[0]:some[0]
+      here[a]=here[b]=false;left-=2;step++
+      for(const i of new Set([...under[a],...under[b]]))if(here[i]&&since[i]<0&&free(links,here,i))since[i]=step
       got.push([a,b,stock.pop()])
     }
     if(!left){for(const [a,b,k] of got)tiles[a].k=tiles[b].k=k;return true}
   }
   return false
 }
-export function stock(count,kinds,all,rng=Math.random){
-  const some=shuffled(Array.from({length:all},(_,k)=>k),rng).slice(0,kinds)
+// One face per pair. About half of the kinds are `own`, the pictures of the
+// place, and the rest come from all over.
+export function stock(count,kinds,own,all,rng=Math.random){
+  const mine=shuffled(own,rng).slice(0,Math.ceil(kinds*.6)),others=shuffled(Array.from({length:all},(_,k)=>k).filter(k=>!mine.includes(k)),rng)
+  const some=[...mine,...others].slice(0,kinds)
   return Array.from({length:count},(_,i)=>some[i%kinds])
 }
 // Deal what is left again. When it cannot be solved the way it lies, it is
@@ -82,6 +110,36 @@ export function playout(tiles,links,here,rng=Math.random){
     here[a]=here[b]=false
   }
 }
+// Plays at random: how many pairs lie open at a time on average, and after how
+// many the first cat wakes up. `beds` are the tiles over each cat.
+function taste(tiles,links,beds,rng){
+  const here=present(tiles);let sum=0,steps=0,woke=0
+  for(;;){
+    const all=pairs(tiles,links,here)
+    if(!all.length)return [sum/steps,woke||steps]
+    sum+=all.length;steps++
+    const [a,b]=all[Math.floor(rng()*all.length)]
+    here[a]=here[b]=false
+    if(!woke&&beds.some(bed=>!bed.some(i=>here[i])))woke=steps
+  }
+}
+// Deals a level. Of many deals it takes the one that comes closest to `want`
+// open pairs at a time and shows a cat soon, for as long as it may think.
+export function lay(tiles,faces,{cats,tight,want},rng=Math.random,ms=70){
+  const links=link(tiles),beds=cats.map(cat=>tiles.flatMap((t,i)=>covers(t,cat)?[i]:[])),stop=performance.now()+ms;let best,off=Infinity,grip=tight
+  for(let n=0;n<40&&(n<4||performance.now()<stop);n++){
+    if(!deal(tiles,faces,rng,cats,grip))return false
+    let sum=0,woke=0
+    for(let k=0;k<4;k++){const [open,first]=taste(tiles,links,beds,rng);sum+=open;woke+=first}
+    const d=Math.abs(sum/4-want)+Math.max(0,woke/4-7)*.15
+    // Too loose: hold the next deal tighter. Tight enough: ease off again.
+    grip=sum/4>want+.2?Math.min(.97,grip+.06):Math.max(tight,grip-.03)
+    if(d<off){off=d;best=tiles.map(t=>t.k)}
+  }
+  tiles.forEach((t,i)=>{t.k=best[i]})
+  return true
+}
+
 // The pair after which most random games still come out. It thinks for a moment
 // and settles for what it knows by then.
 export function advise(tiles,ms=45){

@@ -6,11 +6,13 @@ import {nameOf} from 'pawkit/names.js'
 import {reduce} from 'pawkit/motion.js'
 import {base} from 'pawkit/base.js'
 import {levels} from './levels.js'
-import {build,link,free,present,pairs,deal,stock,redeal,advise,covered} from './pile.js'
+import {build,link,free,present,pairs,lay,stock,redeal,advise,covered} from './pile.js'
+import {kindsOf} from './ramp.js'
+import {names,own,badge} from './faces.js'
 import {settings} from './settings.js'
 import {say} from './words.js'
 
-const $=q=>document.querySelector(q),key='pawpile.v1',place=5,faceCount=18,coats=7
+const $=q=>document.querySelector(q),key='pawpile.v1',faceCount=names.length,coats=7
 const TALL=1.18,LIFT=.16,CAT=2.1
 const stage=$('#stage'),root=$('#pile'),modal=$('dialog')
 let save={}
@@ -32,7 +34,7 @@ for(const name of ['glow','shade'])new Image().src=base+'tiles/'+name+'.webp'
 
 // The current pile. `round` changes with every pile, so that whatever was
 // still under way for the last one can tell that it is over.
-let level,index=0,tiles=[],links=[],cats=[],held=-1,past=[],grown=0,flow=0,round=0,busy=false,over=false
+let place,level,index=0,tiles=[],links=[],cats=[],held=-1,past=[],grown=0,flow=0,round=0,busy=false,over=false
 let unit=50
 
 function fit(){
@@ -66,8 +68,9 @@ function seat(tile){
   el.style.setProperty('--c',c);el.style.setProperty('--r',r);el.style.setProperty('--z',z)
   el.style.zIndex=100+z*300+Math.round(r*20+c)
 }
-function show(tile){tile.el.firstChild.style.setProperty('--k',tile.k)}
-const names=[['雏菊','Daisy'],['樱花','Blossom'],['蘑菇','Mushroom'],['枫叶','Maple leaf'],['雪花','Snowflake'],['星星','Star'],['橡果','Acorn'],['沙滩球','Beach ball'],['水壶','Watering can'],['礼物','Gift'],['刺猬','Hedgehog'],['蜂窝','Beehive'],['瓢虫','Ladybug'],['南瓜','Pumpkin'],['帆船','Sailboat'],['松鼠','Squirrel'],['毛线球','Yarn'],['蜗牛','Snail']]
+// The gallery has eleven pictures to a row.
+const paint=(el,k)=>{for(const [name,v] of [['--k',k],['--kx',k%11],['--ky',Math.floor(k/11)]])el.style.setProperty(name,v)}
+const show=tile=>paint(tile.el.firstChild,tile.k)
 // Note which tiles cannot be taken. They only look different when the player
 // switched the assist on. Returns those that just became free.
 function shade(){
@@ -97,8 +100,15 @@ function stored(n){
   return g
 }
 
+function visit(n){
+  const moved=place!==undefined&&place!==n
+  place=n
+  travel(n);fx.theme(n);audio.theme(n)
+  return moved
+}
 function enter(n,again=false){
   round++;index=n;level=levels[n]
+  const moved=visit(level.place)
   const kept=!again&&stored(n)
   held=-1;flow=0;busy=false;over=false;past=kept?kept.past:[];grown=kept?kept.grown:0
   document.body.classList.remove('over')
@@ -108,7 +118,7 @@ function enter(n,again=false){
     tile.k=kept.k[i];tile.gone=!!kept.gone[i]
     if(kept.at){[tile.z,tile.r,tile.c]=kept.at[i];tile.moved=true}
   })
-  else deal(tiles,stock(tiles.length/2,level.kinds,faceCount),Math.random,level.cats[0])
+  else lay(tiles,stock(tiles.length/2,kindsOf(tiles.length/2,level),own[place],faceCount),level)
   links=link(tiles)
   root.replaceChildren()
   const row=$('#cats');row.replaceChildren()
@@ -138,6 +148,10 @@ function enter(n,again=false){
   store()
   if(!pairs(tiles,links).length)stuck()
   lesson()
+  if(moved)note(t('到'+placeName(place,t)+'啦','Welcome to '+placeName(place,t)))
+  // Fetch the next landscape before the last pile here is done.
+  const next=levels[n+1]?.place
+  if(next>place&&n%10>6)new Image().src=base+'land/'+next+'-'+(innerWidth>innerHeight?'wide':'tall')+'.webp'
 }
 
 const wobble=(el,ms=320,big=6)=>move(el,[0,-big,big*.8,-big*.5,0].map(d=>({transform:'rotate('+d+'deg)'})),{duration:ms})
@@ -266,10 +280,11 @@ function finale(){
 const following=()=>levels.findIndex((_,n)=>n>index&&!save.done[n])
 function ending(){
   const next=following(),all=levels.every((_,n)=>save.done[n]),go=$('#card .go')
-  $('#card h2').textContent=all&&index===levels.length-1?t('整片草甸都醒啦','The whole meadow is awake'):say('won',t)
+  $('#card h2').textContent=all&&index===levels.length-1?t('七个地方的猫都醒啦','Every cat in all seven places is awake'):say('won',t)
   $('#card p').textContent=t('第 '+(index+1)+' 关 · '+cats.length+' 只猫 · '+tiles.length/2+' 对牌','Level '+(index+1)+' · '+cats.length+' cats · '+tiles.length/2+' pairs')
   const to=next>=0?next:(index+1)%levels.length
-  go.textContent=t('下一堆','Next pile')
+  const there=levels[to].place
+  go.textContent=there===place?t('下一堆','Next pile'):t('去'+placeName(there,t),'To '+placeName(there,t))
   go.onclick=()=>enter(to,true)
 }
 
@@ -380,9 +395,21 @@ function picture(canvas,{blocks}){
 }
 $('#levels').onclick=()=>{
   audio.click()
-  const done=levels.filter((_,n)=>save.done[n]).length
-  open(t('雏菊草甸','Daisy Meadow')+'<small>'+done+' / '+levels.length+'</small>','<div class="list">'+levels.map((l,n)=>'<button class="'+(save.done[n]?'done ':'')+(n===index?'current':'')+'"><canvas></canvas><span>'+(n+1)+' · '+t(...l.name)+'</span></button>').join('')+'</div>')
-  document.querySelectorAll('.list button').forEach((button,n)=>{
+  choose(place)
+}
+// Ten piles of one place, and the seven places to pick from.
+function choose(at){
+  const here=levels.map((l,n)=>[l,n]).filter(([l])=>l.place===at),spots=Object.keys(badge).map(Number)
+  const count=p=>levels.filter((l,n)=>l.place===p&&save.done[n]).length
+  const html='<div class="spots">'+spots.map(p=>'<button aria-pressed="'+(p===at)+'" aria-label="'+placeName(p,t)+'"'+(count(p)===10?' class="done"':'')+'><i></i></button>').join('')+'</div><div class="list">'+here.map(([l,n])=>'<button class="'+(save.done[n]?'done ':'')+(n===index?'current':'')+'"><canvas></canvas><span>'+(n+1)+' · '+t(...l.name)+'</span></button>').join('')+'</div>',title=placeName(at,t)+'<small>'+count(at)+' / 10</small>'
+  if(modal.open){$('dialog h2').innerHTML=title;$('article').innerHTML=html}
+  else open(title,html)
+  document.querySelectorAll('.spots button').forEach((button,k)=>{
+    paint(button.firstChild,badge[spots[k]])
+    button.onclick=()=>{audio.click();choose(spots[k]);document.querySelectorAll('.spots button')[k].focus()}
+  })
+  document.querySelectorAll('.list button').forEach((button,k)=>{
+    const n=here[k][1]
     picture(button.firstChild,levels[n])
     button.onclick=()=>{modal.close();if(n!==index||over)enter(n)}
   })
@@ -399,5 +426,4 @@ modal.onclick=e=>{if(e.target===modal)modal.close()}
 $('#lang').onclick=()=>{save.zh=!save.zh;labels();if(over)ending();note();lesson();persist()}
 addEventListener('resize',fit)
 
-travel(place);fx.theme(place);audio.theme(place)
 enter(levels[save.level]?save.level:0)

@@ -4,15 +4,19 @@
 
 ![A plush cat pops out of a pile of felt tiles](docs/cover.webp)
 
-Felt tiles are piled up in a daisy meadow, with cats asleep below them. Tap two matching tiles to collect them. A tile is free when nothing lies on top of it and its left or right side is open. Take every tile off a cat and it wakes up. Each pair also grows a plant in the garden.
+Felt tiles are piled up in seven landscapes, with cats asleep below them. Tap two matching tiles to collect them. A tile is free when nothing lies on top of it and its left or right side is open. Take every tile off a cat and it wakes up. Each pair also grows a plant in the garden.
 
 There is no way to lose: no clock, no lives and no score. When no pair is left, a cat rolls over in its sleep and the remaining tiles are dealt again. Undo, hint and shuffle are always free. An assist in the settings dims the tiles that cannot be taken yet. It is off by default, because finding them is the game. Progress stays in the current browser.
 
 ## Levels
 
-Ten piles (`levels.js`), from 5 to 8 columns, so the first ones have large tiles. A level lists its blocks of tiles, where the cats sleep and how many different pictures it uses.
+Seventy piles: ten in each of the seven landscapes, from the daisy meadow to the moonlit bay. All of them can be picked from the start. They have 5 to 8 columns, so the first ones have large tiles. A level (`levels.js`) lists its blocks of tiles and where the cats sleep. Every place brings pictures of its own (`faces.js`).
 
-`pile.js` holds the rules. To deal, it first clears the pile with blank tiles, and then gives every pair it took the same picture. So each deal can be cleared. It heads for the first cat on the way, so that one wakes up early.
+The piles after the meadow are drawn by hand as flat shapes in `shapes.js`. `node design.js` stacks them: it tries hundreds of ways, plays each with the real rules, and keeps the one in which the cats wake up evenly. The result is `piles.json`. A new design changes piles that players may have saved half finished.
+
+`pile.js` holds the rules. To deal, it first clears the pile with blank tiles, and then gives every pair it took the same picture. So each deal can be cleared. The way through visits one cat after the other.
+
+What makes a pile hard is how few pairs lie open at a time. Most pictures appear on just two tiles, and every pair needs a tile that the one before has set free. `lay` deals many times and takes the deal closest to the goal in `ramp.js`: about three open pairs in the meadow, and close to two in the end.
 
 ## Build
 
@@ -33,10 +37,11 @@ GitHub Pages serves `docs/`. Bump the `?v=` numbers in `docs/index.html` when th
 
 ```sh
 python play.test.py first    # a new player and the whole first level
-python play.test.py long     # the last two levels at random
+python play.test.py long     # two of the biggest levels at random
+python play.test.py travel   # from one place to the next, and the last level
 python play.test.py tools    # undo, hint, shuffle, reload, languages, keyboard
 python play.test.py speed    # frame times on a slowed down processor
-python play.test.py sizes    # every level in nine window sizes
+python play.test.py sizes    # every level in nine window sizes, or PLACE=5 to 11 for one place
 ```
 
 A second argument plays another address, such as the live game. `ENGINE=webkit` and `ENGINE=firefox` switch the browser.
