@@ -8,7 +8,7 @@ part=sys.argv[1];url=sys.argv[2] if len(sys.argv)>2 else 'http://127.0.0.1:8123/
 state='''()=>[...document.querySelectorAll('.tile')].map((e,i)=>({i,k:e.firstChild.style.getPropertyValue('--k'),shut:e.classList.contains('shut'),gone:e.classList.contains('gone')||e.classList.contains('off')}))'''
 def settle(g):
     'Wait until every tile has landed, however slow the browser is.'
-    g.wait_for_selector('.tile',state='attached');g.wait_for_timeout(300);g.wait_for_function("!document.getAnimations().some(a=>a.effect.target?.closest?.('.tile')&&a.playState==='running'&&a.effect.getTiming().iterations!==Infinity)");g.wait_for_timeout(150)
+    g.wait_for_selector('.tile',state='attached');g.wait_for_timeout(300);g.wait_for_function("!document.getAnimations().some(a=>a.effect.target?.closest?.('.tile'))");g.wait_for_timeout(150)
 def start(w,save,vw=390,vh=844):
     b=(w.chromium.launch(channel='chrome',args=['--autoplay-policy=no-user-gesture-required']) if engine=='chrome' else getattr(w,engine).launch(executable_path=os.environ.get('BROWSER')))
     c=b.new_context(viewport={'width':vw,'height':vh},device_scale_factor=2,locale='zh-CN',**({} if engine=='firefox' else {'has_touch':True}));g=c.new_page();g.errors=[]
