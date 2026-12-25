@@ -17,6 +17,7 @@ strong{margin:0;font-size:29px}
 #levels svg{width:1em;fill:currentColor;stroke:none}
 #mixer{justify-self:end}
 #volume{inset:66px clamp(10px,3vw,48px) auto auto}
+#assistLabel{font-size:15px;line-height:1.3}
 .more button{flex:1}
 #cats{--tone:#fdf3e0;--size:clamp(29px,9.4vw,44px);display:flex;gap:1px;padding:1px 9px;border:1px solid transparent;border-radius:12px;background:url(../pawkit/ui/weave.webp) 0 0/36px var(--tone);border-image:url(../pawkit/ui/label.webp) 56 fill/14px stretch;box-shadow:0 1.5px #cfae82,0 3px 5px #3b201038}
 #cats .cat{position:relative;width:var(--size);filter:brightness(0) opacity(.17);transition:filter .3s}
@@ -44,8 +45,9 @@ main{flex:1;min-height:0;overflow-x:clip;position:relative;z-index:2}
 .tile:after{background-image:url(../pawkit/tiles/shade.webp);opacity:0;transition:opacity .35s}
 .tile i{position:absolute;left:12%;top:calc(.2*var(--w));width:76%;aspect-ratio:1;background:url(../pawkit/tiles/faces.webp) calc(var(--k)*100%/21) 0/2200% 100%;pointer-events:none}
 .tile:hover,.tile:active{transform:none;box-shadow:none}
-.tile.shut{cursor:default}
-.tile.shut:after{opacity:1}
+/* Only with the assist from the settings, else a look would give it all away. */
+.assist .tile.shut{cursor:default}
+.assist .tile.shut:after{opacity:1}
 .tile.on,.tile.on:hover{transform:translateY(-9%) scale(1.09)}
 .tile.on:after,.tile.tip:after,.tile:focus-visible:after{background-image:url(../pawkit/tiles/glow.webp);opacity:1;transition:none}
 .tile:focus-visible{outline:none}

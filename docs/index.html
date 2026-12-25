@@ -12,8 +12,8 @@
 <link rel="preload" as="image" href="../pawkit/tiles/tile.webp">
 <link rel="preload" as="image" href="../pawkit/tiles/faces.webp">
 <link rel="stylesheet" href="../pawkit/cloth.css">
-<link rel="stylesheet" href="style.css?v=1">
-<script defer src="play.js?v=1"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="play.js?v=2"></script>
 </head>
 <body>
 <div class="meadow" aria-hidden="true"><canvas id="sky"></canvas><div id="garden"></div></div>
@@ -26,6 +26,7 @@
 <div><button id="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l12-3v12M9 10l12-3"/><g fill="currentColor"><ellipse cx="6" cy="18" rx="3" ry="2.500"/><ellipse cx="18" cy="16" rx="3" ry="2.500"/></g><path class="slash" d="M3 3l18 18"/></svg></button><label><span id="bgmLabel"></span><output for="bgm"></output><input type="range" min="0" max="100" id="bgm" aria-labelledby="bgmLabel"></label></div>
 <div><button id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path id="silent" d="m16 9 6 6m-6 0 6-6"/></svg></button><label><span id="sfxLabel"></span><output for="sfx"></output><input type="range" min="0" max="100" id="sfx" aria-labelledby="sfxLabel"></label></div>
 <div><button id="motion" aria-labelledby="motionLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20c1-9 4-9 5-1 1-13 6-13 7-1"/><circle cx="18" cy="7" r="3.500"/><path class="slash" d="M3 3l18 18"/></svg></button><span id="motionLabel"></span></div>
+<div><button id="assist" aria-labelledby="assistLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="11" height="15" rx="2.500"/><path d="M17 7h1.500a2.500 2.500 0 0 1 2.500 2.500V18a2.500 2.500 0 0 1-2.500 2.500H11"/><path class="slash" d="M3 3l18 18"/></svg></button><span id="assistLabel"></span></div>
 <div class="more"><button id="lang"></button><button id="help"></button></div>
 </div>
 </header>

@@ -1,5 +1,5 @@
 // The panel behind the button in the corner: levels of music and effects,
-// motion and language.
+// motion, assist and language.
 import {musicControl} from 'pawkit/music.js'
 import {calm} from 'pawkit/motion.js'
 const $=q=>document.querySelector(q)
@@ -38,12 +38,16 @@ export function settings(save,persist,t,audio){
   }
   $('#sfx').onchange=()=>audio().touch(0)
   $('#motion').onclick=()=>{save.still=!save.still;calm(save.still);labels();persist()}
+  $('#assist').onclick=()=>{save.assist=!save.assist;labels();persist();audio().click()}
   function labels(){
     $('#mixer').ariaLabel=t('设置','Settings')
     $('#bgmLabel').textContent=t('背景音乐','Music')
     $('#sfxLabel').textContent=t('音效','Sound effects')
     $('#motionLabel').textContent=t('动画效果','Motion')
     $('#motion').setAttribute('aria-pressed',String(!save.still))
+    $('#assistLabel').textContent=t('辅助：拿不了的牌变暗','Assist: dim blocked tiles')
+    $('#assist').setAttribute('aria-pressed',String(!!save.assist))
+    document.body.classList.toggle('assist',!!save.assist)
     $('#lang').textContent=t('English','中文')
     $('#help').textContent=t('玩法说明','How to play')
     effects()

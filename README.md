@@ -2,11 +2,11 @@
 
 [Play in the browser](https://ark2000.github.io/pawpile/)
 
-![Three cats have woken up in the daisy meadow](docs/cover.webp)
+![A plush cat pops out of a pile of felt tiles](docs/cover.webp)
 
 Felt tiles are piled up in a daisy meadow, with cats asleep below them. Tap two matching tiles to collect them. A tile is free when nothing lies on top of it and its left or right side is open. Take every tile off a cat and it wakes up. Each pair also grows a plant in the garden.
 
-There is no way to lose: no clock, no lives and no score. When no pair is left, a cat rolls over in its sleep and the remaining tiles are dealt again. Undo, hint and shuffle are always free. Progress stays in the current browser.
+There is no way to lose: no clock, no lives and no score. When no pair is left, a cat rolls over in its sleep and the remaining tiles are dealt again. Undo, hint and shuffle are always free. An assist in the settings dims the tiles that cannot be taken yet. It is off by default, because finding them is the game. Progress stays in the current browser.
 
 ## Levels
 

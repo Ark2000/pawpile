@@ -1,5 +1,5 @@
 # play.test.py <part> [url]: plays in a real browser through taps on the screen.
-# Parts: first (new player, whole first level), long (last level at random),
+# Parts: first (new player, assist switch, whole first level), long (last level at random),
 # tools (undo, hint, shuffle, resume, levels, language), sizes (many windows).
 # Needs `python ../pawkit/serve.py` running, or the address of a live copy.
 import sys,json,random,os
@@ -43,7 +43,11 @@ with sync_playwright() as w:
     if part=='first':
         g=start(w,None);assert g.locator('#hand').count()==1 and '一样' in g.inner_text('#note');a,b=pairs(g)[0];tap(g,a);assert g.locator('.tile.on').count()==1;shot(g,'first-held');tap(g,b)
         for k,ms in enumerate((170,130,120,140,200)):g.wait_for_timeout(ms);shot(g,f'first-match{k}')
-        assert '发暗' in g.inner_text('#note')
+        assert '空着' in g.inner_text('#note')
+        dim=lambda:g.evaluate("[...document.querySelectorAll('.tile.shut:not(.off):not(.gone)')].map(e=>+getComputedStyle(e,':after').opacity)")
+        assert dim() and not any(dim()),'blocked tiles give themselves away';shot(g,'first-plain')
+        g.click('#mixer');g.click('#assist');g.wait_for_timeout(600);assert all(o==1 for o in dim()) and saved(g)['assist'];shot(g,'first-assist')
+        g.click('#assist');g.wait_for_timeout(600);assert not any(dim());g.keyboard.press('Escape')
         shut=[t['i'] for t in g.evaluate(state) if t['shut'] and not t['gone']];n=left(g)
         def cat(k):
             if k==1:

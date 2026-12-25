@@ -68,7 +68,8 @@ function seat(tile){
 }
 function show(tile){tile.el.firstChild.style.setProperty('--k',tile.k)}
 const names=[['雏菊','Daisy'],['樱花','Blossom'],['蘑菇','Mushroom'],['枫叶','Maple leaf'],['雪花','Snowflake'],['星星','Star'],['橡果','Acorn'],['沙滩球','Beach ball'],['水壶','Watering can'],['礼物','Gift'],['刺猬','Hedgehog'],['蜂窝','Beehive'],['瓢虫','Ladybug'],['南瓜','Pumpkin'],['帆船','Sailboat'],['松鼠','Squirrel'],['毛线球','Yarn'],['蜗牛','Snail']]
-// Shade every tile that cannot be taken. Returns those that just became free.
+// Note which tiles cannot be taken. They only look different when the player
+// switched the assist on. Returns those that just became free.
 function shade(){
   const here=present(tiles),opened=[]
   tiles.forEach((tile,i)=>{
@@ -189,7 +190,8 @@ function match(i,j){
     else audio.cue(['row','ring','column','patch'][past.length%4],pan(mx))
     fx.seed([mx,my],bed.at,0,()=>{bed.up();if(now===round)audio.sprout(pan(bed.at[0]))})
   },reduce?0:390)
-  for(const tile of shade())move(tile.el,[{transform:'none'},{transform:'translateY(-9%) scale(1.06)',easing:'ease-in'},{transform:'none'}],{duration:380,delay:240+Math.random()*90,easing:'ease-out'})
+  const opened=shade()
+  if(save.assist)for(const tile of opened)move(tile.el,[{transform:'none'},{transform:'translateY(-9%) scale(1.06)',easing:'ease-in'},{transform:'none'}],{duration:380,delay:240+Math.random()*90,easing:'ease-out'})
   const wakes=cats.filter(cat=>!cat.awake&&!covered(tiles,cat.at))
   wakes.forEach((cat,k)=>{cat.awake=true;setTimeout(()=>{if(now===round)wake(cat)},(reduce?0:520)+k*260)})
   over=tiles.every(tile=>tile.gone)
@@ -341,7 +343,7 @@ function lesson(){
   if(taken>=2){point();note(t('底下睡着小猫，把盖着它的牌都收走吧','Cats are asleep down there. Clear the tiles on top of them'),true);return}
   const found=pairs(tiles,links),pair=held>=0&&found.find(p=>p.includes(held))||found[0]
   if(pair)point(tiles[pair[0]===held?pair[1]:pair[0]])
-  note(taken?t('发暗的牌被压住或夹住了，先收走它旁边的','Shaded tiles are stuck under or between others. Free them first'):t('点两张一样的牌，就能收走它们','Tap two matching tiles to collect them'),true)
+  note(taken?t('上面没压着牌，左边或右边空着，才拿得走','A tile must have nothing on top, and its left or right side open'):t('点两张一样的牌，就能收走它们','Tap two matching tiles to collect them'),true)
 }
 
 function count(){
@@ -388,8 +390,8 @@ $('#levels').onclick=()=>{
 $('#help').onclick=()=>{
   $('#volume').hidePopover()
   open(t('怎么玩？','How to play'),t(
-    '<p>点两张一样的牌，把它们收走。上面没有压着牌、左右至少空着一边的牌才能拿，拿不了的会发暗。</p><p>牌堆底下睡着小猫。盖着它的牌都收走，它就醒了。醒着的猫随时可以摸。</p><p>没有时间限制，也不会输。没有能配的牌时，猫咪会翻个身，把牌重新排好。撤销、提示和重排都可以随便用。</p>',
-    '<p>Tap two matching tiles to collect them. A tile can be taken when nothing lies on it and its left or right side is open. Shaded tiles have to wait.</p><p>Cats are asleep under the pile. Clear the tiles on top of one and it wakes up. You can pet a cat that is awake whenever you like.</p><p>There is no timer and no way to lose. When no pair is left, a cat rolls over and shuffles the tiles. Undo, hints and shuffles are free.</p>')+'<button class="go">'+t('开始吧','Let’s play')+'</button>')
+    '<p>点两张一样的牌，把它们收走。上面没有压着牌、左右至少空着一边的牌才能拿。想轻松点，可以在设置里打开辅助，让拿不了的牌变暗。</p><p>牌堆底下睡着小猫。盖着它的牌都收走，它就醒了。醒着的猫随时可以摸。</p><p>没有时间限制，也不会输。没有能配的牌时，猫咪会翻个身，把牌重新排好。撤销、提示和重排都可以随便用。</p>',
+    '<p>Tap two matching tiles to collect them. A tile can be taken when nothing lies on it and its left or right side is open. For an easier game, switch on the assist in the settings to dim blocked tiles.</p><p>Cats are asleep under the pile. Clear the tiles on top of one and it wakes up. You can pet a cat that is awake whenever you like.</p><p>There is no timer and no way to lose. When no pair is left, a cat rolls over and shuffles the tiles. Undo, hints and shuffles are free.</p>')+'<button class="go">'+t('开始吧','Let’s play')+'</button>')
   $('article .go').onclick=()=>modal.close()
 }
 $('#close').onclick=()=>modal.close()
