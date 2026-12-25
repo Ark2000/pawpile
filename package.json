@@ -1,0 +1,17 @@
+{
+  "name": "pawpile",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "scripts": {
+    "test": "node levels.test.js",
+    "build": "esbuild game.js --bundle --minify --loader:.wav=binary --outfile=docs/play.js",
+    "serve": "python ../pawkit/serve.py"
+  },
+  "author": "",
+  "private": true,
+  "dependencies": {
+    "esbuild": "^0.25.10",
+    "pawkit": "file:../pawkit"
+  }
+}
