@@ -1,4 +1,4 @@
-import {travel,placeName} from 'pawkit/places.js'
+import {travel,placeName,pictureOf} from 'pawkit/places.js'
 import {sound} from 'pawkit/sound.js'
 import {makeFx} from 'pawkit/fx.js'
 import {makeGarden} from 'pawkit/garden.js'
@@ -151,7 +151,7 @@ function enter(n,again=false){
   if(moved)note(t('到'+placeName(place,t)+'啦','Welcome to '+placeName(place,t)))
   // Fetch the next landscape before the last pile here is done.
   const next=levels[n+1]?.place
-  if(next>place&&n%10>6)new Image().src=base+'land/'+next+'-'+(innerWidth>innerHeight?'wide':'tall')+'.webp'
+  if(next>place&&n%10>6)new Image().src=pictureOf(next,innerWidth>innerHeight?'wide':'tall')
 }
 
 const wobble=(el,ms=320,big=6)=>move(el,[0,-big,big*.8,-big*.5,0].map(d=>({transform:'rotate('+d+'deg)'})),{duration:ms})
